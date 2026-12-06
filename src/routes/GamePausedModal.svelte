@@ -54,7 +54,7 @@
   {header}
   {content}
   {actions}
-  --backdrop-opacity={0.85}
+  --backdrop-opacity={0.93}
 />
 
 <style>
