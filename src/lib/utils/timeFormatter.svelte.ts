@@ -18,11 +18,7 @@ function getTimeParts(time: number) {
 export function getShortTimeFormat(time: number): string {
   const { hours, minutes, seconds } = getTimeParts(time);
 
-  return [
-    hours > 0 ? `${String(hours)}:` : undefined,
-    hours > 0 ? pad(minutes) : minutes,
-    pad(seconds),
-  ]
+  return [hours > 0 ? hours : undefined, hours > 0 ? pad(minutes) : minutes, pad(seconds)]
     .filter((val) => val != undefined)
     .join(":");
 }

@@ -13,6 +13,7 @@
   import { MessageState } from "$lib/state/MessageState.svelte";
   import { CardDetails } from "$lib/types";
   import Confetti from "./Confetti.svelte";
+  import GamePausedModal from "./GamePausedModal.svelte";
   import GameWonModal from "./GameWonModal.svelte";
   import PageHeader from "./PageHeader.svelte";
 
@@ -47,6 +48,7 @@
 </svelte:head>
 
 <GameWonModal />
+<GamePausedModal />
 <Confetti />
 
 <main class="wrapper">

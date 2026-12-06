@@ -3,7 +3,7 @@ import { CardDetails, type CardDetailsJSON } from "$lib/types";
 import { isValidSet } from "$lib/utils/set";
 import { SvelteDate } from "svelte/reactivity";
 import type { MessageState } from "./MessageState.svelte";
-import GameTimerState from "./GameTimerState.svelte";
+import GameTimerState, { type TimerStatus } from "./GameTimerState.svelte";
 import { getPageVisibilityContext } from "$lib/context/pageVisibilityContext";
 import { NUM_SETS, ONE_DAY_MS } from "$lib/constants";
 import StatsState, { type Stats } from "./StatsState.svelte";
@@ -21,13 +21,15 @@ const EXPECTED_SETS = 6;
 const GAME_STATE_LOCAL_STORAGE_KEY = "set-game-game-state";
 
 export default class GameState {
-  readonly #statsState = new StatsState(this);
-
   public readonly date = new SvelteDate();
   public readonly gameNumber = Math.floor(
     (this.date.valueOf() - DAY_ZERO_DATE.valueOf()) / ONE_DAY_MS,
   );
   readonly dateId = getDateId(this.date);
+
+  // Must be declared after date and dateId, since StatsState reads them when constructed
+  readonly #statsState = new StatsState(this);
+
   readonly #cards = getCardsFor(this.dateId);
 
   readonly #pageVisibilityState = getPageVisibilityContext();
@@ -47,9 +49,7 @@ export default class GameState {
     this.#sets = $state(sets.map((cards) => new CardSet(cards)));
 
     $effect(() => {
-      if (this.#pageVisibilityState.isVisible) {
-        this.#timer.start();
-      } else {
+      if (!this.#pageVisibilityState.isVisible) {
         this.#timer.pause();
       }
     });
@@ -91,6 +91,10 @@ export default class GameState {
     };
   }
 
+  public get timerStatus(): TimerStatus {
+    return this.#timer.status;
+  }
+
   public get timeElapsed(): number {
     return this.#timer.timeElapsed + this.#timerOffset;
   }
@@ -101,6 +105,10 @@ export default class GameState {
 
   public get sets(): CardSet[] {
     return this.#sets;
+  }
+
+  public startTimer(): void {
+    this.#timer.start();
   }
 
   public get hasWon(): boolean {

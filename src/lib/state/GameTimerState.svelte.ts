@@ -1,7 +1,7 @@
 import { ONE_SECOND_MS } from "$lib/constants";
 import { SvelteDate } from "svelte/reactivity";
 
-type TimerStatus = "idle" | "running" | "paused" | "stopped";
+export type TimerStatus = "idle" | "running" | "paused" | "stopped";
 
 interface TimerState {
   status: TimerStatus;
@@ -25,6 +25,10 @@ export default class GameTimerState {
         }
       };
     });
+  }
+
+  public get status(): TimerStatus {
+    return this.#timerState.status;
   }
 
   public get timeElapsed(): number {

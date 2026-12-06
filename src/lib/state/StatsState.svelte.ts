@@ -24,9 +24,26 @@ export default class StatsState {
     return this.#stats;
   }
 
+  get #yesterdayDateId(): string {
+    const yesterdayDate = new SvelteDate(this.#gameState.date);
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    return getDateId(yesterdayDate);
+  }
+
   get #localStorageStats(): Stats {
     const storedStats = localStorage.getItem(STATS_LOCAL_STORAGE_KEY);
-    return storedStats ? (JSON.parse(storedStats) as Stats) : { streak: 0 };
+    if (!storedStats) return { streak: 0 };
+
+    const parsedStats = JSON.parse(storedStats) as Stats;
+
+    return {
+      ...parsedStats,
+      streak:
+        parsedStats.lastWonDateId &&
+        [this.#yesterdayDateId, this.#gameState.dateId].includes(parsedStats.lastWonDateId)
+          ? parsedStats.streak
+          : 0,
+    };
   }
 
   public updateStats(): void {
@@ -36,13 +53,9 @@ export default class StatsState {
       return;
     }
 
-    const yesterdayDate = new SvelteDate();
-    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-    const yesterdayDateId = getDateId(yesterdayDate);
-
     const newStats: Stats = {
       lastWonDateId: this.#gameState.dateId,
-      streak: yesterdayDateId === lastWonDateId ? streak + 1 : 1,
+      streak: this.#yesterdayDateId === lastWonDateId ? streak + 1 : 1,
       bestTime:
         bestTime != undefined
           ? Math.min(bestTime, this.#gameState.timeElapsed)
